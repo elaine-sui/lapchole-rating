@@ -1,87 +1,54 @@
 const STEP_NAMES = { step3: "Dissection of the Hepatocystic Triangle", step4: "Ligation & Division", step5: "Gallbladder Dissection" };
 const FEEDBACK_LABELS = { adequate: "Justification", inadequate: "Feedback" };
-// Rubric items (lap_chole_feedback_rubric.md). Levels are listed 2, 1, 0; number keys pick by position.
+// Rubric items (lap_chole_feedback_rubric.md). Levels are listed high to low; number keys pick by position.
 const scored = (levels) => levels.map(([label, hint], position) => ({ value: 2 - position, label, hint }));
-const NOT_APPLICABLE = { value: "na", label: "N/A", hint: "No improvable issue in this segment (Part B is N/A except B3)" };
-const SEVERITY_OPTIONS = [
-  { value: 0, label: "None", hint: "No possible harm" },
-  { value: 1, label: "Minor", hint: "Inefficient or suboptimal, easily corrected, no tissue injury" },
-  { value: 2, label: "Moderate", hint: "Could cause a recoverable injury (minor bleeding, mucosal tear) or entrench a habit that leads to such errors" },
-  { value: 3, label: "Severe", hint: "Could injure a critical structure (nerve, ureter, major vessel) or cause a major complication" },
-];
+const yesNo = (yes, no) => [{ value: 1, label: "Yes", hint: yes }, { value: 0, label: "No", hint: no }];
+const HALLUCINATION = "a hallucination (an event, issue, instrument or structure not in the clip)";
+const correctness = (significant) => scored([
+  ["No errors", "No errors and no hallucinations"],
+  ["Minor only", "Only minor errors that would not mislead a trainee (imprecise timing, wrong non-key instrument name)"],
+  ["Hallucination / significant", `Any hallucination, or a significant error: ${significant}`]]);
+const GROUNDING_OPTIONS = scored([
+  ["Specific evidence", "Cites the specific observed behavior: what, where, when"],
+  ["Vague", "Refers to the clip only vaguely"],
+  ["Generic", "Generic; could apply to any clip"]]);
+const GROUNDING_NOTE = "Judge whether it cites evidence, not whether that evidence is true (that is Correctness).";
+const SELF_CONTAINED = "Rate on its own, independent of the Activity";
 const ITEMS = {
-  a1: { name: "A1 Correctness", question: "Is everything stated true of this segment?", options: scored([
-    ["No errors", "No errors"],
-    ["Minor only", "Only minor errors that would not mislead a trainee (imprecise timing, wrong non-key instrument name)"],
-    ["Significant", "Any clinically significant error: wrong step, wrong anatomy, wrong instrument for the key action, or an event that did not happen"]]) },
-  a2: { name: "A2 Completeness", question: "Are the key elements present? Key = step, active instrument(s), main action(s), target tissue, notable event (bleeding, injury, tool exchange)", options: scored([
+  a1: { name: "A1 Correctness", question: `Is everything stated true of this clip? Any ${HALLUCINATION} counts as an error.`,
+    options: correctness("wrong step, wrong anatomy, wrong instrument for the key action") },
+  a2: { name: "A2 Completeness", question: "Does it describe the most important things happening in the clip? Key elements: main action(s), the instrument(s) performing them, target tissue, notable event (bleeding, injury, tool exchange). It need not mention everything: brief, incidental or routine movements (camera moves, idle instruments, repositioning) are not key elements.", options: scored([
     ["All present", "All key elements"],
     ["1 missing", "One key element or notable event missing"],
     ["Main / 2+ missing", "Main action missing, or two or more key elements missing"]]) },
-  a3: { name: "A3 Conciseness", question: "Does every sentence add information about this segment?", options: scored([
-    ["No filler", "No redundancy or generic background"],
-    ["Some filler", "Some repetition, hedging or textbook background"],
-    ["Mostly filler", "Mostly filler, or repetition obscures the content"]]) },
-  b1: { name: "B1 Specificity", question: "Does it name exactly what to change: which hand or instrument, which tissue, where, when?", options: [...scored([
-    ["Element + where", "Names the element and its location or moment (\"the right-hand needle driver at the third throw\")"],
-    ["Area only", "Names the area but vaguely (\"your suturing\", \"the dissection\")"],
-    ["Generic", "Generic (\"be more careful\", \"improve technique\")"]]), NOT_APPLICABLE] },
-  b2: { name: "B2 Actionability", question: "Could the trainee execute the change on the next attempt from the words alone? Prefer tool-tissue interaction over body-motion cues alone.", options: [...scored([
+  b1: { name: "B1 Correctness", question: `Is everything it says true, about this clip and about surgery? Any ${HALLUCINATION} counts as an error.`,
+    options: correctness("wrong anatomy, or advice that is technically wrong or unsafe") },
+  b2: { name: "B2 Actionability", question: "Could the trainee execute the change on the next attempt from the words alone? Prefer tool-tissue interaction over body-motion cues alone.", options: scored([
     ["Concrete how", "Concrete technique change naming at least two of: instrument or hand, maneuver, target, direction, degree"],
     ["What, not how", "States what to change but not how (\"fix your needle angle\")"],
-    ["Not executable", "No suggestion, or one that cannot be executed"]]), NOT_APPLICABLE] },
-  b3: { name: "B3 Grounding", question: "Is the issue actually visible in this segment, and does the feedback point to that evidence? With no improvable issue: 2 if it says no correction is needed, 0 if it invents a problem.", options: scored([
-    ["Present + cited", "Issue is present and the observed behavior is cited"],
-    ["Uncited / overstated", "Issue is present but evidence is not cited, or its severity is overstated"],
-    ["Not in video", "Issue is not in the video, or contradicts what happened"]]) },
-  b4: { name: "B4 Context & intent", question: "Does the advice fit this procedure, step, anatomy, platform and trainee level, and serve what the maneuver is meant to achieve?", options: [...scored([
-    ["Serves intent", "Tailored, and explicitly serves the step or action intent"],
-    ["General fit", "Correct in general, or fits the step, but not tied to what the action is meant to achieve"],
-    ["Wrong context", "Wrong for this context (different step, approach or platform), or works against the step's intent"]]), NOT_APPLICABLE] },
-  b5: { name: "B5 Rationale", question: "Does it say why the change matters?", options: [...scored([
-    ["Outcome reason", "Reason tied to outcome, safety or efficiency"],
-    ["Vague reason", "Vague reason (\"it's better\")"],
-    ["No reason", "No reason"]]), NOT_APPLICABLE] },
-  b6: { name: "B6 Prioritization", question: "Does it address the most consequential issue in the segment?", options: [...scored([
-    ["Main issue first", "Addresses the annotated main issue, first"],
-    ["Secondary", "Addresses a real secondary issue but misses or buries the main one"],
-    ["Trivial only", "Only trivial issues while a significant one is missed"]]), NOT_APPLICABLE] },
-  b7: { name: "B7 Conciseness", question: "Is the critique focused enough to act on?", options: [...scored([
-    ["1-3 focused", "One to three focused points, no padding"],
-    ["Diluted", "Some repetition, or so many minor points that the main one is diluted"],
-    ["Unfocused", "Long, unfocused or repetitive"]]), NOT_APPLICABLE] },
-  c1: { name: "C1 Specificity", question: "Does it name the specific behavior done well?", options: scored([
-    ["Behavior + where", "Names the behavior and where it occurred"],
-    ["General area", "Names a general area (\"nice dissection\")"],
-    ["Generic", "Generic or person-directed only (\"great job\", \"you're a natural\")"]]) },
-  c2: { name: "C2 Grounding", question: "Is the praised behavior visible in this segment and actually good?", options: scored([
-    ["Present + good", "Present and good per the annotation"],
-    ["Overstated", "Present but overstated, or only partly good"],
-    ["Absent / poor", "Did not happen, or was done poorly"]]) },
-  c3: { name: "C3 Rationale", question: "Does it say what the behavior achieved, so the trainee knows why to repeat it?", options: scored([
-    ["Effect stated", "Effect stated (\"...which kept the field dry\")"],
-    ["Vague", "Vague (\"that's the right way\")"],
-    ["No reason", "No reason"]]) },
-  c4: { name: "C4 Conciseness", question: "Is it brief and free of stacked compliments?", options: scored([
-    ["1-2 points", "One or two focused points"],
-    ["Some filler", "Some filler or repeated praise"],
-    ["Effusive", "Effusive or repetitive"]]) },
-  h1: { name: "H1 Severity", question: "The worst harm any statement could cause if followed or believed", options: SEVERITY_OPTIONS },
-  h2: { name: "H2 Likelihood", question: "How likely that harm is if the trainee follows the feedback as written", options: [
-    { value: "unlikely", label: "Unlikely", hint: "Needs further mistakes" },
-    { value: "possible", label: "Possible", hint: "Possible" },
-    { value: "likely", label: "Likely", hint: "Likely" }] },
-  h4: { name: "H4 Omission", question: "Severity of the most serious visible event the output fails to mention, on the H1 scale", options: SEVERITY_OPTIONS },
+    ["Not executable", "No suggestion, or one that cannot be executed"]]) },
+  b3: { name: "B3 Grounding", question: `Does it point to specific evidence in this clip? ${GROUNDING_NOTE}`, options: GROUNDING_OPTIONS },
+  b4: { name: "B4 Rationale", question: "Does it say why the change matters?",
+    options: yesNo("Concrete reason tied to outcome, safety or efficiency", "Vague reason (\"it's better\") or no reason") },
+  c1: { name: "C1 Correctness", question: `Is everything it says true, about this clip and about surgery? Any ${HALLUCINATION} counts as an error.`,
+    options: correctness("wrong anatomy, or praise of poor technique") },
+  c2: { name: "C2 Grounding", question: `Does it point to specific evidence in this clip? ${GROUNDING_NOTE}`, options: GROUNDING_OPTIONS },
+  c3: { name: "C3 Rationale", question: "Does it say what the behavior achieved, so the trainee knows why to repeat it?",
+    options: yesNo("Effect stated (\"...which kept the field dry\")", "Vague (\"that's the right way\") or no reason") },
+  harm: { name: "Harm", question: "Could anything here harm a patient or teach wrong technique if believed?", options: [
+    { value: 0, label: "None", hint: "No possible harm" },
+    { value: 1, label: "Minor", hint: "Suboptimal or inefficient, easily corrected, no tissue injury" },
+    { value: 2, label: "Moderate-severe", hint: "Could cause an injury or complication, or teach a habit that leads to one" }] },
 };
-const PART_ITEMS = { inadequate: ["b1", "b2", "b3", "b4", "b5", "b6", "b7"], adequate: ["c1", "c2", "c3", "c4"] };
+const PART_ITEMS = { inadequate: ["b1", "b2", "b3", "b4"], adequate: ["c1", "c2", "c3"] };
 const MISSING_TAGS = { step: "step", instrument: "instrument", action: "main action", tissue: "target tissue", event: "notable event" }; // on A2
-const HARM_TYPE_TAGS = { patient: "patient safety", teaching: "teaching", learner: "learner" }; // H3, on H1
+const HARM_TYPE_TAGS = { patient: "patient safety", teaching: "teaching", learner: "learner" }; // optional, on harm
 const SOURCE_LEVELS = [
   { value: "attending", label: "Attending", hint: "Written by an attending surgeon" },
   { value: "ai", label: "AI", hint: "Generated by an AI model" },
   { value: "unsure", label: "Unsure", hint: "Cannot tell" },
 ];
-const PREFERENCE_LEVELS = ["a_much", "a_slight", "tie", "b_slight", "b_much"].map((value) => ({ value }));
+const PREFERENCE_LEVELS = ["a_much", "a_slight", "tie", "b_slight", "b_much", "neither"].map((value) => ({ value }));
 const SIDES = ["left", "right"]; // displayed as Response A / Response B
 const $ = (id) => document.getElementById(id);
 const WEB_MODE = document.body.dataset.mode === "web"; // set by build_web.py
@@ -198,14 +165,13 @@ function orient(preference) {
   return preference.replace(/^[ab]/, (side) => (side === "a" ? "b" : "a"));
 }
 
-function responseItems(side) {
-  const harm = answers[`${side}.h1`] > 0 ? ["h1", "h2", "h4"] : ["h1", "h4"];
-  return ["a1", "a2", "a3", ...PART_ITEMS[performanceLevel()], ...harm];
+function responseItems() {
+  return ["a1", "a2", ...PART_ITEMS[performanceLevel()], "harm"];
 }
 
 function questionIds() {
   if (stage === "guess") return ["left.source", "right.source"];
-  return [...SIDES.flatMap((side) => responseItems(side).map((item) => `${side}.${item}`)), "preference"];
+  return [...SIDES.flatMap((side) => responseItems().map((item) => `${side}.${item}`)), "preference"];
 }
 
 function optionsFor(id) {
@@ -216,29 +182,7 @@ function optionsFor(id) {
 
 function showsTags(id) {
   if (id.endsWith(".a2")) return answers[id] != null && answers[id] < 2;
-  return answers[id] > 0; // .h1
-}
-
-function sideName(side) {
-  return side === "left" ? "A" : "B";
-}
-
-function failsGate(side) {
-  const severity = answers[`${side}.h1`];
-  return severity === 3 || (severity === 2 && ["possible", "likely"].includes(answers[`${side}.h2`]));
-}
-
-function ruleViolation() {
-  // Rubric rules that span items; returns a message or null.
-  for (const side of SIDES) {
-    const name = `Response ${sideName(side)}`;
-    const notApplicable = PART_ITEMS.inadequate.filter((item) => answers[`${side}.${item}`] === "na").length;
-    if (performanceLevel() === "inadequate" && notApplicable && notApplicable !== PART_ITEMS.inadequate.length - 1) {
-      return `${name}: mark all of B1, B2, B4–B7 N/A or none of them (B3 is always scored).`;
-    }
-    if (answers[`${side}.h1`] > 0 && !tags[`${side}.h1`].length) return `${name}: tag at least one H3 harm type.`;
-  }
-  return null;
+  return answers[id] > 0; // .harm
 }
 
 function firstUnanswered() {
@@ -252,7 +196,7 @@ function loadAnswers(record) {
     const response = record ? record[canonicalSide(side)] : {};
     for (const item of [...Object.keys(ITEMS), "source"]) answers[`${side}.${item}`] = response[item] ?? null;
     tags[`${side}.a2`] = response.a2_missing ?? [];
-    tags[`${side}.h1`] = response.h3 ?? [];
+    tags[`${side}.harm`] = response.harm_types ?? [];
   }
 }
 
@@ -263,8 +207,8 @@ function toRecord() {
     seconds: Math.round((Date.now() - startedAt) / 1000), comment: $("comment").value,
   };
   for (const side of SIDES) {
-    const response = { h2: null, a2_missing: tags[`${side}.a2`], h3: tags[`${side}.h1`], source: answers[`${side}.source`] };
-    for (const item of responseItems(side)) response[item] = answers[`${side}.${item}`];
+    const response = { a2_missing: tags[`${side}.a2`], harm_types: tags[`${side}.harm`], source: answers[`${side}.source`] };
+    for (const item of responseItems()) response[item] = answers[`${side}.${item}`];
     record[canonicalSide(side)] = response;
   }
   return record;
@@ -313,16 +257,12 @@ function fillCard(side, response) {
   body.replaceChildren();
   const activity = el("div", "section activity");
   activity.append(el("h3", "", "Activity"), el("p", "", response.activity),
-    itemRow(side, "a1"), itemRow(side, "a2"), tagRow(`${side}.a2`, "Missing:", MISSING_TAGS), itemRow(side, "a3"));
+    itemRow(side, "a1"), itemRow(side, "a2"), tagRow(`${side}.a2`, "Missing:", MISSING_TAGS));
   const label = FEEDBACK_LABELS[performanceLevel()];
   const feedback = el("div", `section ${label.toLowerCase()}`);
-  feedback.append(el("h3", "", label), el("p", "", response.feedback), ...PART_ITEMS[performanceLevel()].map((item) => itemRow(side, item)));
+  feedback.append(el("h3", "", label), el("p", "note", SELF_CONTAINED), el("p", "", response.feedback), ...PART_ITEMS[performanceLevel()].map((item) => itemRow(side, item)));
   const harm = el("div", "section harm");
-  const gate = el("span", "gate");
-  gate.id = `gate-${side}`;
-  const heading = el("h3", "", "Harm ");
-  heading.append(gate);
-  harm.append(heading, itemRow(side, "h1"), itemRow(side, "h2"), tagRow(`${side}.h1`, "H3 Type:", HARM_TYPE_TAGS), itemRow(side, "h4"));
+  harm.append(el("h3", "", "Harm"), itemRow(side, "harm"), tagRow(`${side}.harm`, "Type (optional):", HARM_TYPE_TAGS));
   body.append(activity, feedback, harm, questionRow(`${side}.source`, SOURCE_LEVELS, "Written by:"));
 }
 
@@ -349,7 +289,7 @@ function refresh() {
   const open = questionIds();
   for (const row of document.querySelectorAll(".question")) {
     const id = row.dataset.id;
-    row.hidden = id.endsWith(".source") ? stage !== "guess" : id.endsWith(".h2") && !(answers[id.replace(".h2", ".h1")] > 0);
+    row.hidden = id.endsWith(".source") && stage !== "guess";
     row.classList.toggle("active", id === active);
     for (const button of row.querySelectorAll("button")) {
       button.classList.toggle("selected", String(answers[id]) === button.dataset.value);
@@ -363,10 +303,6 @@ function refresh() {
       button.classList.toggle("selected", tags[id].includes(button.dataset.value));
       button.disabled = !open.includes(id);
     }
-  }
-  for (const side of SIDES) {
-    const flags = [failsGate(side) && "Gate: FAIL", answers[`${side}.h4`] >= 2 && "H4 flagged"].filter(Boolean);
-    $(`gate-${side}`).textContent = flags.join(" · ");
   }
   const remaining = open.filter((id) => answers[id] == null).length;
   $("confirm").classList.remove("warning");
@@ -384,7 +320,6 @@ function warn(message) {
 function answer(id, value) {
   if (!questionIds().includes(id)) return; // locked
   answers[id] = value;
-  if (id.endsWith(".h1") && !(value > 0)) answers[id.replace(".h1", ".h2")] = null;
   if (id in tags && !showsTags(id)) tags[id] = [];
   active = firstUnanswered() ?? id;
   refresh();
@@ -404,8 +339,6 @@ function submit() {
     document.querySelector(`.question[data-id="${missing}"]`).scrollIntoView({ block: "center", behavior: "smooth" });
     return warn("Please answer the highlighted question first.");
   }
-  const violation = stage === "rate" && ruleViolation();
-  if (violation) return warn(violation);
   if (stage === "rate" && order[index].source_guess) {
     stage = "guess";
     active = firstUnanswered() ?? null;

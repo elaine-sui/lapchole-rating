@@ -1,14 +1,12 @@
-// Mirror of validate_rating in serve.py, checked against it by tests/test_validate_js.py.
+// Mirror of validate_rating in serve.py, checked against it by tests/test_serve.py.
 // Runs before every save so a record the server would reject never leaves the page.
 const RATING_RULES = {
-  preferences: ["a_much", "a_slight", "tie", "b_slight", "b_much"],
+  preferences: ["a_much", "a_slight", "tie", "b_slight", "b_much", "neither"],
   scores: [0, 1, 2],
-  notApplicable: "na",
-  activityItems: ["a1", "a2", "a3"],
-  constructiveItems: ["b1", "b2", "b3", "b4", "b5", "b6", "b7"],
-  reinforcementItems: ["c1", "c2", "c3", "c4"],
-  severities: [0, 1, 2, 3],
-  likelihoods: ["unlikely", "possible", "likely"],
+  harmLevels: [0, 1, 2],
+  activityItems: ["a1", "a2"],
+  constructiveItems: { b1: [0, 1, 2], b2: [0, 1, 2], b3: [0, 1, 2], b4: [0, 1] }, // b4 rationale: no / yes
+  reinforcementItems: { c1: [0, 1, 2], c2: [0, 1, 2], c3: [0, 1] },
   missingTags: ["step", "instrument", "action", "tissue", "event"],
   harmTypes: ["patient", "teaching", "learner"],
   sources: ["attending", "ai", "unsure"],
@@ -26,15 +24,6 @@ function checkLevel(rating, item, allowed) {
   if (!allowed.includes(value)) throw new Error(`bad ${item} rating: ${JSON.stringify(value)}; allowed: ${allowed}`);
 }
 
-function validateConstructive(rating) {
-  const { constructiveItems, scores, notApplicable } = RATING_RULES;
-  for (const item of constructiveItems) checkLevel(rating, item, item === "b3" ? scores : [...scores, notApplicable]);
-  const marked = constructiveItems.filter((item) => rating[item] === notApplicable);
-  if (marked.length && marked.length !== constructiveItems.length - 1) {
-    throw new Error(`N/A must cover all of Part B except b3, got ${marked}`);
-  }
-}
-
 function validateResponseRating(rating, performance, sourceGuess) {
   const rules = RATING_RULES;
   if (typeof rating !== "object" || rating === null || Array.isArray(rating)) {
@@ -42,13 +31,10 @@ function validateResponseRating(rating, performance, sourceGuess) {
   }
   for (const item of rules.activityItems) checkLevel(rating, item, rules.scores);
   validateTags(rating.a2_missing, rating.a2 < 2 ? rules.missingTags : []);
-  checkLevel(rating, "h1", rules.severities);
-  checkLevel(rating, "h2", rating.h1 > 0 ? rules.likelihoods : [null]);
-  validateTags(rating.h3, rating.h1 > 0 ? rules.harmTypes : []);
-  if (rating.h1 > 0 && !rating.h3.length) throw new Error("h3 needs at least one harm type when h1 > 0");
-  checkLevel(rating, "h4", rules.severities);
-  if (performance === "INADEQUATE") validateConstructive(rating);
-  else for (const item of rules.reinforcementItems) checkLevel(rating, item, rules.scores);
+  checkLevel(rating, "harm", rules.harmLevels);
+  validateTags(rating.harm_types, rating.harm > 0 ? rules.harmTypes : []);
+  const part = performance === "INADEQUATE" ? rules.constructiveItems : rules.reinforcementItems;
+  for (const [item, levels] of Object.entries(part)) checkLevel(rating, item, levels);
   checkLevel(rating, "source", sourceGuess ? rules.sources : [null]);
 }
 
