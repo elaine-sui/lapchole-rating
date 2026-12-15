@@ -3,7 +3,7 @@ const FEEDBACK_LABELS = { adequate: "Justification", inadequate: "Feedback" };
 // Rubric items (lap_chole_feedback_rubric.md). Levels are listed high to low; number keys pick by position.
 const scored = (levels) => levels.map(([label, hint], position) => ({ value: 2 - position, label, hint }));
 const yesNo = (yes, no) => [{ value: 1, label: "Yes", hint: yes }, { value: 0, label: "No", hint: no }];
-const HALLUCINATION = "a hallucination (an event, issue, instrument or structure not in the clip)";
+const HALLUCINATION = "hallucination (an event, issue, instrument or structure not in the clip)";
 const correctness = (significant) => scored([
   ["No errors", "No errors and no hallucinations"],
   ["Minor only", "Only minor errors that would not mislead a trainee (imprecise timing, wrong non-key instrument name)"],
@@ -219,13 +219,13 @@ function questionRow(id, options, label, title = "") {
   row.dataset.id = id;
   if (label) {
     const labelElement = el("span", "label", label);
-    labelElement.title = title;
+    labelElement.dataset.hint = title;
     row.append(labelElement);
   }
   options.forEach((option, position) => {
     const button = el("button", "", option.label);
     button.type = "button";
-    button.title = option.hint;
+    button.dataset.hint = option.hint;
     button.dataset.value = option.value;
     button.prepend(el("span", "key", String(position + 1)));
     button.addEventListener("click", () => answer(id, option.value));
@@ -384,6 +384,21 @@ function advance() {
   render();
 }
 
+function showHint(event) {
+  // Drawn by the page: native title tooltips did not show for raters in Chrome.
+  const target = event.target.closest("[data-hint]");
+  const tip = $("hint");
+  tip.hidden = !target;
+  if (!target) return;
+  tip.textContent = target.dataset.hint;
+  const box = target.getBoundingClientRect();
+  tip.style.left = `${Math.max(4, Math.min(box.left, window.innerWidth - tip.offsetWidth - 4))}px`;
+  const fitsBelow = box.bottom + 4 + tip.offsetHeight <= window.innerHeight;
+  tip.style.top = `${fitsBelow ? box.bottom + 4 : box.top - tip.offsetHeight - 4}px`;
+}
+
+if (!TOUCH) document.addEventListener("mouseover", showHint); // touch screens have no hover
+window.addEventListener("scroll", () => { $("hint").hidden = true; }, true);
 $("login-form").addEventListener("submit", start);
 $("password").hidden = !WEB_MODE;
 $("password").required = WEB_MODE;

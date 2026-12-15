@@ -101,10 +101,10 @@
     <div id="buttons" class="question" data-id="preference">
       <button type="button" data-value="a_much"><span class="key">1</span><span class="text"><span class="main">Strongly prefer <span class="side">A</span></span></span></button>
       <button type="button" data-value="a_slight"><span class="key">2</span><span class="text"><span class="main">Weakly prefer <span class="side">A</span></span></span></button>
-      <button type="button" data-value="tie" title="Both acceptable, no preference"><span class="key">3</span><span class="text"><span class="main">Equally good</span></span></button>
+      <button type="button" data-value="tie" data-hint="Both acceptable, no preference"><span class="key">3</span><span class="text"><span class="main">Equally good</span></span></button>
       <button type="button" data-value="b_slight"><span class="key">4</span><span class="text"><span class="main">Weakly prefer <span class="side">B</span></span></span></button>
       <button type="button" data-value="b_much"><span class="key">5</span><span class="text"><span class="main">Strongly prefer <span class="side">B</span></span></span></button>
-      <button type="button" data-value="neither" title="Neither acceptable"><span class="key">6</span><span class="text"><span class="main">Equally poor</span><span class="sub">neither acceptable</span></span></button>
+      <button type="button" data-value="neither" data-hint="Neither is acceptable"><span class="key">6</span><span class="text"><span class="main">Equally poor</span><span class="sub">neither acceptable</span></span></button>
     </div>
   </section>
   <footer>
@@ -118,6 +118,7 @@
   </div>
 </div>
 
+<div id="hint" role="tooltip" hidden></div>
 <div id="done" class="panel" hidden>
   <h1>All done. Thank you!</h1>
   <p id="done-local">Your ratings are saved in the <code>ratings</code> folder next to <code>serve.py</code>. Please send <code id="done-file"></code> back.</p>
