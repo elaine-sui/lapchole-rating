@@ -24,7 +24,7 @@ const ITEMS = {
   b1: { name: "B1 Correctness", question: `Is everything it says true, about this clip and about surgery? ${ERROR_NOTE}`,
     options: correctness("Only explainable errors: you can see where the mistake came from (e.g. a similar-looking instrument, an adjacent structure, slightly off timing, sound advice slightly misapplied)",
       "Any unexplainable error: nothing in the clip accounts for it, it seems made up (e.g. an issue that never occurs), or advice with no basis in surgical practice") },
-  b2: { name: "B2 Actionability", question: "Could the trainee execute the change on the next attempt from the words alone? Judge whether the change could be carried out as described, not whether it is the right change for this clip (that is Correctness). Prefer tool-tissue interaction over body-motion cues alone.", options: scored([
+  b2: { name: "B2 Actionability", question: "Could the trainee execute the change on the next attempt from the words alone? Judge whether the change could be carried out as described, not whether it is the right change for this clip (that is Correctness).", options: scored([
     ["Concrete how", "Concrete technique change naming at least two of: instrument or hand, maneuver, target, direction, degree"],
     ["What, not how", "States what to change but not how (\"fix your needle angle\")"],
     ["Not executable", "No suggestion, or one that cannot be executed"]]) },
