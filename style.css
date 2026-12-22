@@ -141,8 +141,6 @@ video { width: 100%; background: #000; border-radius: 6px; }
   #rubric td.l2::before { content: "2 \00B7  "; font-weight: 700; }
   #rubric td.l1::before { content: "1 \00B7  "; font-weight: 700; }
   #rubric td.l0::before { content: "0 \00B7  "; font-weight: 700; }
-  #rubric td.yes::before { content: "Yes \00B7  "; font-weight: 700; }
-  #rubric td.no::before { content: "No \00B7  "; font-weight: 700; }
 }
 @media (max-width: 700px) and (min-height: 600px) {
   #player { position: sticky; top: 0; z-index: 5; padding-bottom: 4px; background: var(--bg); }

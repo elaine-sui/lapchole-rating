@@ -5,10 +5,9 @@ const RATING_RULES = {
   scores: [0, 1, 2],
   harmLevels: [0, 1, 2],
   activityItems: ["a1", "a2"],
-  constructiveItems: { b1: [0, 1, 2], b2: [0, 1, 2], b3: [0, 1, 2], b4: [0, 1] }, // b4 rationale: no / yes
-  reinforcementItems: { c1: [0, 1, 2], c2: [0, 1, 2], c3: [0, 1] },
+  constructiveItems: { b1: [0, 1, 2], b2: [0, 1, 2], b3: [0, 1, 2] },
+  reinforcementItems: { c1: [0, 1, 2], c2: [0, 1, 2] },
   missingTags: ["step", "instrument", "action", "tissue", "event"],
-  harmTypes: ["patient", "teaching", "learner"],
   sources: ["attending", "ai", "unsure"],
   raterPattern: /^[A-Za-z0-9_-]{1,40}$/,
 };
@@ -32,7 +31,6 @@ function validateResponseRating(rating, performance, sourceGuess) {
   for (const item of rules.activityItems) checkLevel(rating, item, rules.scores);
   validateTags(rating.a2_missing, rating.a2 < 2 ? rules.missingTags : []);
   checkLevel(rating, "harm", rules.harmLevels);
-  validateTags(rating.harm_types, rating.harm > 0 ? rules.harmTypes : []);
   const part = performance === "INADEQUATE" ? rules.constructiveItems : rules.reinforcementItems;
   for (const [item, levels] of Object.entries(part)) checkLevel(rating, item, levels);
   checkLevel(rating, "source", sourceGuess ? rules.sources : [null]);

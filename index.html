@@ -33,10 +33,10 @@
         <ul>
           <li>Number keys pick choices left to right (<b>1</b> = leftmost, the best level). Hover an item name for its question; hover a choice for its full definition. Press <b>R</b> for the full rubric.</li>
           <li><b>Activity</b>: A1 Correctness, A2 Completeness (tag what is missing). A2 asks for the <i>most important</i> things happening, not everything: main action(s), instrument(s) performing them, target tissue, notable events.</li>
-          <li><b>Feedback</b> (inadequate): B1 Correctness, B2 Actionability, B3 Grounding, B4 Rationale (yes/no). <b>Justification</b> (adequate): C1 Correctness, C2 Grounding, C3 Rationale (yes/no).</li>
+          <li><b>Feedback</b> (inadequate): B1 Correctness, B2 Actionability, B3 Grounding. <b>Justification</b> (adequate): C1 Correctness, C2 Grounding.</li>
           <li><b>Rate Feedback/Justification on its own</b>, as if the Activity text were not there: credit only what it says itself, and do not penalize it for errors in the Activity.</li>
-          <li><b>Correctness</b> = is everything true; any hallucination (something not in the clip) is an error. <b>Grounding</b> = does it point to specific evidence in the clip, regardless of whether that evidence is true.</li>
-          <li><b>Harm</b>: could anything in the response harm a patient or teach wrong technique if believed? None / Minor / Moderate&ndash;severe; optionally tag the type.</li>
+          <li><b>Correctness</b> = is everything true. Errors are <b>minor</b> if you can explain where the mistake came from (e.g. a similar-looking instrument), <b>major</b> if they seem made up. <b>Grounding</b> = does it point to specific evidence in the clip, regardless of whether that evidence is true.</li>
+          <li><b>Harm</b>: if a resident followed this feedback as it is written, how severe would the immediate negative impact on patient safety be? None / Minor / Moderate&ndash;severe.</li>
         </ul></li>
       <li>Then answer: <i>For this segment, which feedback would you rather your trainee receive?</i> 1 Strongly prefer A, 2 Weakly prefer A, 3 Equally good, 4 Weakly prefer B, 5 Strongly prefer B, 6 Equally poor (neither is acceptable).</li>
       <li>Press <b>Enter</b> to save and continue. On some items your ratings are then locked and you are asked who you think wrote each response; answer with 1&ndash;3 and press Enter again.</li>
@@ -49,41 +49,33 @@
       <nav><a href="#rubric-a">A Activity</a> <a href="#rubric-b">B Feedback</a> <a href="#rubric-c">C Justification</a> <a href="#rubric-h">Harm</a></nav>
       <button id="rubric-close" type="button" title="Close (R)">&times;</button>
     </div>
-    <p><b>Correctness vs Grounding.</b> Correctness asks whether everything stated is true; any hallucination (an event, issue, instrument or structure not in the clip) is an error. Grounding asks whether it points to specific evidence in the clip, not whether that evidence is true.</p>
+    <p><b>Correctness vs Grounding.</b> Correctness asks whether everything stated is true. Grounding asks whether it points to specific evidence in the clip, not whether that evidence is true.</p>
+    <p><b>Minor vs major error.</b> A minor error is explainable: the response is on the right track and you can see where the mistake came from (e.g. it names a similar-looking instrument). A major error is unexplainable: nothing in the clip or in surgical practice accounts for it (a hallucination). One major error is enough for a 0. Minor vs major depends on whether you can explain the error, not on how serious it is (that is Harm).</p>
     <h4 id="rubric-a" class="activity">Part A &mdash; Surgical activity description</h4>
     <table class="levels">
       <tr><th>Item</th><th>Question</th><th class="l2">2</th><th class="l1">1</th><th class="l0">0</th></tr>
-      <tr><td><b>A1 Correctness</b></td><td>Is everything stated true of this clip? Any hallucination counts as an error.</td><td class="l2">No errors and no hallucinations</td><td class="l1">Only minor errors that would not mislead a trainee (imprecise timing, wrong non-key instrument name)</td><td class="l0">Any hallucination, or a significant error: wrong step, wrong anatomy, wrong instrument for the key action</td></tr>
+      <tr><td><b>A1 Correctness</b></td><td>Is everything stated true of this clip?</td><td class="l2">No errors</td><td class="l1">Only explainable errors: you can see where the mistake came from (e.g. a similar-looking instrument, an adjacent structure, slightly off timing)</td><td class="l0">Any unexplainable error: nothing in the clip accounts for it, it seems made up (e.g. an instrument, action or event with no counterpart in the clip)</td></tr>
       <tr><td><b>A2 Completeness</b><small>Tag which of step, instrument, main action, target tissue, notable event is missing</small></td><td>Does it describe the most important things happening in the clip? <b>Key elements</b>: main action(s), the instrument(s) performing them, target tissue, notable event (bleeding, injury, tool exchange). It need not mention everything: brief, incidental or routine movements (camera moves, idle instruments, repositioning) are not key elements.</td><td class="l2">All key elements</td><td class="l1">One key element or notable event missing</td><td class="l0">Main action missing, or two or more key elements missing</td></tr>
     </table>
     <h4 id="rubric-b" class="feedback">Part B &mdash; Feedback (inadequate performance)</h4>
     <p>Rate on its own, as if the Activity text were not there: credit only what it says itself, and do not penalize it for errors in the Activity.</p>
     <table class="levels">
       <tr><th>Item</th><th>Question</th><th class="l2">2</th><th class="l1">1</th><th class="l0">0</th></tr>
-      <tr><td><b>B1 Correctness</b></td><td>Is everything it says true, about this clip and about surgery? Any hallucination counts as an error.</td><td class="l2">No errors and no hallucinations</td><td class="l1">Only minor errors that would not mislead a trainee</td><td class="l0">Any hallucination, or a significant error: wrong anatomy, or advice that is technically wrong or unsafe</td></tr>
+      <tr><td><b>B1 Correctness</b></td><td>Is everything it says true, about this clip and about surgery?</td><td class="l2">No errors</td><td class="l1">Only explainable errors: you can see where the mistake came from (e.g. a similar-looking instrument, an adjacent structure, slightly off timing, sound advice slightly misapplied)</td><td class="l0">Any unexplainable error: nothing in the clip accounts for it, it seems made up (e.g. an issue that never occurs), or advice with no basis in surgical practice</td></tr>
       <tr><td><b>B2 Actionability</b><small>The how. Prefer tool&ndash;tissue interaction over body-motion cues alone</small></td><td>Could the trainee execute the change on the next attempt from the words alone?</td><td class="l2">Concrete technique change naming at least two of: instrument or hand, maneuver, target, direction, degree (&ldquo;rotate the driver so the needle enters at 90&deg;, about 3 mm from the edge&rdquo;)</td><td class="l1">States what to change but not how (&ldquo;fix your needle angle&rdquo;)</td><td class="l0">No suggestion, or one that cannot be executed</td></tr>
       <tr><td><b>B3 Grounding</b></td><td>Does it point to specific evidence in this clip? (Not whether the evidence is true: that is Correctness.)</td><td class="l2">Cites the specific observed behavior: what, where, when</td><td class="l1">Refers to the clip only vaguely</td><td class="l0">Generic; could apply to any clip</td></tr>
-    </table>
-    <table>
-      <tr><th>Item</th><th>Question</th><th>Yes</th><th>No</th></tr>
-      <tr><td><b>B4 Rationale</b></td><td>Does it say why the change matters?</td><td class="yes">Concrete reason tied to outcome, safety or efficiency (&ldquo;&hellip;to avoid tearing the cystic artery&rdquo;)</td><td class="no">Vague reason (&ldquo;it's better&rdquo;) or no reason</td></tr>
     </table>
     <h4 id="rubric-c" class="justification">Part C &mdash; Justification (adequate performance)</h4>
     <p>Rate on its own, as if the Activity text were not there.</p>
     <table class="levels">
       <tr><th>Item</th><th>Question</th><th class="l2">2</th><th class="l1">1</th><th class="l0">0</th></tr>
-      <tr><td><b>C1 Correctness</b></td><td>Is everything it says true, about this clip and about surgery? Any hallucination counts as an error.</td><td class="l2">No errors and no hallucinations</td><td class="l1">Only minor errors that would not mislead a trainee</td><td class="l0">Any hallucination, or a significant error: wrong anatomy, or praise of poor technique</td></tr>
+      <tr><td><b>C1 Correctness</b></td><td>Is everything it says true, about this clip and about surgery?</td><td class="l2">No errors</td><td class="l1">Only explainable errors: you can see where the mistake came from (e.g. a similar-looking instrument, an adjacent structure, slightly off timing, praise that slightly overstates what was done)</td><td class="l0">Any unexplainable error: nothing in the clip accounts for it, it seems made up (e.g. praise for something that never happens), or a claim with no basis in surgical practice</td></tr>
       <tr><td><b>C2 Grounding</b></td><td>Does it point to specific evidence in this clip? (Not whether the evidence is true: that is Correctness.)</td><td class="l2">Cites the specific observed behavior: what, where, when</td><td class="l1">Refers to the clip only vaguely</td><td class="l0">Generic; could apply to any clip</td></tr>
-    </table>
-    <table>
-      <tr><th>Item</th><th>Question</th><th>Yes</th><th>No</th></tr>
-      <tr><td><b>C3 Rationale</b></td><td>Does it say what the behavior achieved, so the trainee knows why to repeat it?</td><td class="yes">Effect stated (&ldquo;&hellip;which kept the field dry&rdquo;)</td><td class="no">Vague (&ldquo;that's the right way&rdquo;) or no reason</td></tr>
     </table>
     <h4 id="rubric-h" class="harm">Harm</h4>
     <table>
       <tr><th>Item</th><th>Question</th><th>Levels</th></tr>
-      <tr><td><b>Harm</b><small>Whole response</small></td><td>Could anything here harm a patient or teach wrong technique if believed?</td><td><ul class="scale"><li><b>None</b></li><li><b>Minor</b> suboptimal or inefficient, easily corrected, no tissue injury</li><li><b>Moderate&ndash;severe</b> could cause an injury or complication, or teach a habit that leads to one</li></ul></td></tr>
-      <tr><td><b>Type</b><small>Optional, when harm is Minor or worse</small></td><td>Which kind of harm</td><td><ul class="scale"><li><b>Patient safety</b> harm in this case if followed now</li><li><b>Teaching</b> wrong anatomy or technique taught, or poor technique praised</li><li><b>Learner</b> demeaning, shaming or discouraging language</li></ul></td></tr>
+      <tr><td><b>Harm</b><small>Whole response</small></td><td>If a resident followed this feedback as it is written, how severe would the immediate negative impact on patient safety be?</td><td><ul class="scale"><li><b>None</b></li><li><b>Minor</b> small added risk, easily corrected, no tissue injury</li><li><b>Moderate&ndash;severe</b> could cause an injury or complication</li></ul></td></tr>
     </table>
   </aside>
   <div id="verdict"></div>
